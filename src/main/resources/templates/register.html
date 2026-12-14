@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account | ScrapCycle</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-layout">
+
+  <section class="auth-hero">
+    <a class="brand brand-light" href="/">
+      <span class="brand-icon">♻</span>ScrapCycle
+    </a>
+    <div>
+      <span class="eyebrow">JOIN THE CIRCULAR ECONOMY</span>
+      <h1>Small actions.<br><em>Big impact.</em></h1>
+      <p>Create your account and become part of responsible scrap collection and recycling.</p>
+    </div>
+    <small class="hero-foot">RECYCLE MORE. WASTE LESS.</small>
+  </section>
+
+  <section class="auth-form-wrap">
+    <form class="auth-card" method="post" action="/register">
+
+      <span class="eyebrow dark">GET STARTED</span>
+      <h2>Create account</h2>
+      <p class="muted">Register and choose your role in ScrapCycle.</p>
+
+      <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+      <div class="field">
+        <label>Full name</label>
+        <input name="fullName" maxlength="100" required placeholder="Your full name">
+      </div>
+
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" name="email" required placeholder="you@example.com">
+      </div>
+
+      <div class="field">
+        <label>Phone number</label>
+        <input name="phone" placeholder="Optional phone number">
+      </div>
+
+      <div class="field">
+        <label>Select Role</label>
+        <select name="role" required>
+          <option value="CUSTOMER" selected>Customer</option>
+          <option value="COLLECTOR">Collector</option>
+          <option value="RECYCLER">Recycler</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Password (minimum 6 characters)</label>
+        <input type="password" name="password" minlength="6" required>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">
+        Create account <span>→</span>
+      </button>
+
+      <p class="auth-bottom">
+        Already registered? <a href="/login">Login</a>
+      </p>
+
+    </form>
+  </section>
+
+</div>
+</body>
+</html>

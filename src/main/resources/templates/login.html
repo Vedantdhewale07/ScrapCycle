@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | ScrapCycle</title><link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-layout">
+  <section class="auth-hero">
+    <a class="brand brand-light" href="/"><span class="brand-icon">♻</span>ScrapCycle</a>
+    <div><span class="eyebrow">SMART WASTE MANAGEMENT</span><h1>Turn waste into <em>worth.</em></h1>
+      <p>Book scrap pickups, manage collections and connect reusable materials with recyclers.</p>
+      <div class="hero-points"><span>✓ Easy pickup booking</span><span>✓ Track every collection</span><span>✓ Support circular recycling</span></div>
+    </div>
+    <small class="hero-foot">A CLEANER TOMORROW STARTS TODAY</small>
+  </section>
+  <section class="auth-form-wrap">
+    <form class="auth-card" method="post" action="/login">
+      <span class="eyebrow dark">WELCOME BACK</span><h2>Login to ScrapCycle</h2>
+      <p class="muted">Enter your account details to open your workspace.</p>
+      <div class="alert error" th:if="${error}" th:text="${error}"></div>
+      <div class="field"><label>Email address</label><input type="email" name="email" placeholder="you@example.com" required></div>
+      <div class="field"><label>Password</label><input type="password" name="password" placeholder="Your password" required></div>
+      <button class="btn btn-primary btn-block" type="submit">Login to workspace <span>→</span></button>
+      <p class="auth-bottom">New to ScrapCycle? <a href="/register">Create customer account</a></p>
+    </form>
+  </section>
+</div>
+</body>
+</html>

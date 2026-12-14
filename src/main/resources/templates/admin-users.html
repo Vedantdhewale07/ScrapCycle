@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manage Users | ScrapCycle</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body class="app-page">
+<header class="topbar"><a class="brand" href="/dashboard"><span class="brand-icon">♻</span>ScrapCycle</a><div class="top-actions"><span class="user-chip"><b th:text="${user.fullName}">Admin</b><small>ADMIN</small></span><a class="btn btn-light" href="/logout">Log out</a></div></header>
+<main class="main-content admin-page">
+  <div class="page-heading"><div><span class="eyebrow dark">ADMIN WORKSPACE</span><h1>Manage users</h1><p class="muted">Assign roles and enable or disable user accounts.</p></div><a class="btn btn-light" href="/dashboard">← Dashboard</a></div>
+  <div class="alert success" th:if="${success}" th:text="${success}"></div><div class="alert error" th:if="${error}" th:text="${error}"></div>
+  <section class="panel"><div class="table-wrap"><table><thead><tr><th>USER</th><th>EMAIL</th><th>PHONE</th><th>ROLE</th><th>ACCOUNT</th><th>ACTIONS</th></tr></thead><tbody>
+    <tr th:each="u : ${allUsers}"><td><b th:text="${u.fullName}">Name</b></td><td th:text="${u.email}">email</td><td th:text="${u.phone}">phone</td><td>
+      <form class="inline-form" method="post" th:action="@{'/admin/users/' + ${u.id} + '/role'}"><select name="role"><option th:each="r : ${T(com.scrapcycle.model.Role).values()}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option></select><button class="btn btn-small btn-primary">Save role</button></form>
+    </td><td><span class="status" th:classappend="${u.enabled ? ' collected' : ' cancelled'}" th:text="${u.enabled ? 'ACTIVE' : 'DISABLED'}">ACTIVE</span></td><td><form method="post" th:action="@{'/admin/users/' + ${u.id} + '/toggle'}"><button class="btn btn-small" th:classappend="${u.enabled ? ' btn-danger' : ' btn-primary'}" th:text="${u.enabled ? 'Disable' : 'Enable'}">Disable</button></form></td></tr>
+  </tbody></table></div></section>
+</main>
+</body></html>

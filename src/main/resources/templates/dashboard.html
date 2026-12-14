@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | ScrapCycle</title><link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-page">
+<header class="topbar">
+  <a class="brand" href="/dashboard"><span class="brand-icon">♻</span>ScrapCycle</a>
+  <div class="top-actions"><div class="user-chip"><b th:text="${user.fullName}">User</b><small th:text="${user.role}">ROLE</small></div><a class="btn btn-light" href="/logout">Log out</a></div>
+</header>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="side-title">WORKSPACE</div>
+    <a class="nav-link active" href="/dashboard">▦ <span>Dashboard</span></a>
+    <a class="nav-link" href="#pickup-form" th:if="${user.role.name() == 'CUSTOMER'}">＋ <span>Book a pickup</span></a>
+    <a class="nav-link" href="#pickup-list" th:if="${user.role.name() == 'CUSTOMER'}">▤ <span>My pickup history</span></a>
+    <a class="nav-link" href="#pickup-list" th:if="${user.role.name() == 'COLLECTOR'}">♻ <span>Pickup requests</span></a>
+    <a class="nav-link" href="#pickup-list" th:if="${user.role.name() == 'RECYCLER'}">▤ <span>Available materials</span></a>
+    <a class="nav-link" href="#pickup-list" th:if="${user.role.name() == 'ADMIN'}">▤ <span>All pickups</span></a>
+    <a class="nav-link" href="/admin/users" th:if="${user.role.name() == 'ADMIN'}">♙ <span>Manage users</span></a>
+    <div class="sidebar-bottom"><span class="avatar" th:text="${#strings.substring(user.fullName,0,1).toUpperCase()}">U</span><div><b th:text="${user.fullName}">User</b><small th:text="${user.role}">ROLE</small></div></div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-heading"><div><span class="eyebrow dark">SCRAPCYCLE WORKSPACE</span><h1 th:text="${user.role.name() == 'CUSTOMER' ? 'Customer Dashboard' : user.role.name() == 'COLLECTOR' ? 'Collector Dashboard' : user.role.name() == 'RECYCLER' ? 'Recycler Marketplace' : 'Admin Dashboard'}">Dashboard</h1><p class="muted">Welcome, <b th:text="${user.fullName}">User</b>. Here is your workspace overview.</p></div><a class="btn btn-light" href="/dashboard">↻ Refresh</a></div>
+
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert error" th:if="${message}" th:text="${message}"></div>
+
+    <section class="welcome-banner">
+      <div><span class="eyebrow">YOUR ROLE-BASED WORKSPACE</span><h2 th:text="${'Hello, ' + user.fullName.split(' ')[0] + '!'}">Hello!</h2>
+      <p th:if="${user.role.name() == 'CUSTOMER'}">Book scrap collection and track every pickup from your dashboard.</p>
+      <p th:if="${user.role.name() == 'COLLECTOR'}">Accept available requests and update collection progress.</p>
+      <p th:if="${user.role.name() == 'RECYCLER'}">Browse collected materials and place purchase orders.</p>
+      <p th:if="${user.role.name() == 'ADMIN'}">Monitor users, pickups and recycling marketplace activity.</p></div>
+      <div class="banner-symbol">♻</div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card" th:if="${user.role.name() == 'CUSTOMER'}"><span class="stat-icon mint">▤</span><div><small>Total pickups</small><strong th:text="${#lists.size(pickups)}">0</strong></div></article>
+      <article class="stat-card" th:if="${user.role.name() == 'COLLECTOR'}"><span class="stat-icon mint">▤</span><div><small>Visible requests</small><strong th:text="${#lists.size(pickups)}">0</strong></div></article>
+      <article class="stat-card" th:if="${user.role.name() == 'RECYCLER'}"><span class="stat-icon mint">♻</span><div><small>Available materials</small><strong th:text="${#lists.size(pickups)}">0</strong></div></article>
+      <article class="stat-card" th:if="${user.role.name() == 'ADMIN'}"><span class="stat-icon mint">♙</span><div><small>Total users</small><strong th:text="${totalUsers}">0</strong></div></article>
+      <article class="stat-card" th:if="${user.role.name() == 'ADMIN'}"><span class="stat-icon peach">▤</span><div><small>Total pickups</small><strong th:text="${totalPickups}">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon peach">◷</span><div><small>Requested</small><strong th:text="${requestedCount}">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon lavender">✓</span><div><small>Collected</small><strong th:text="${collectedCount}">0</strong></div></article>
+    </section>
+
+    <section class="panel" id="pickup-form" th:if="${user.role.name() == 'CUSTOMER'}">
+      <div class="panel-heading"><div><span class="eyebrow dark">CUSTOMER ACTION</span><h3>Book a scrap pickup</h3></div><span class="pill">NEW REQUEST</span></div>
+      <form method="post" action="/pickups" class="form-grid">
+        <div class="field"><label>Scrap category</label><select name="categoryId" required><option value="">Choose category</option><option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option></select></div>
+        <div class="field"><label>Quantity (kg)</label><input type="number" name="quantityKg" min="0.1" step="0.1" required placeholder="e.g. 5"></div>
+        <div class="field span-2"><label>Pickup address</label><textarea name="address" rows="2" required placeholder="Enter complete pickup address"></textarea></div>
+        <div class="field"><label>Preferred date</label><input type="date" name="preferredDate" required th:attr="min=${#temporals.format(#temporals.createNow(),'yyyy-MM-dd')}"></div>
+        <div class="field"><label>Notes (optional)</label><input name="notes" placeholder="Any extra information"></div>
+        <div class="span-2"><button class="btn btn-primary" type="submit">Submit pickup request →</button></div>
+      </form>
+    </section>
+
+    <section class="panel" id="pickup-list">
+      <div class="panel-heading"><div><span class="eyebrow dark" th:text="${user.role.name() + ' WORKSPACE'}">WORKSPACE</span><h3 th:text="${user.role.name() == 'CUSTOMER' ? 'My pickup history' : user.role.name() == 'COLLECTOR' ? 'Pickup requests and actions' : user.role.name() == 'RECYCLER' ? 'Collected materials marketplace' : 'All pickup requests'}">Pickup records</h3></div><span class="pill" th:text="${#lists.size(pickups) + ' RECORDS'}">0 RECORDS</span></div>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(pickups)}">
+        <table><thead><tr><th>ID</th><th th:if="${user.role.name() != 'CUSTOMER'}">CUSTOMER</th><th>MATERIAL</th><th>QUANTITY</th><th>DATE</th><th>STATUS</th><th th:if="${user.role.name() == 'COLLECTOR' || user.role.name() == 'ADMIN'}">ACTIONS</th><th th:if="${user.role.name() == 'RECYCLER'}">PLACE ORDER</th></tr></thead>
+        <tbody><tr th:each="p : ${pickups}">
+          <td><b th:text="${'#' + p.id}">#1</b></td>
+          <td th:if="${user.role.name() != 'CUSTOMER'}" th:text="${p.customer.fullName}">Customer</td>
+          <td><b th:text="${p.category.name}">Paper</b><small class="subtext" th:text="${p.address}">Address</small></td>
+          <td th:text="${p.quantityKg + ' kg'}">1 kg</td><td th:text="${#temporals.format(p.preferredDate,'dd MMM yyyy')}">Date</td>
+          <td><span class="status" th:classappend="${' ' + #strings.toLowerCase(p.status.name())}" th:text="${#strings.replace(p.status.name(),'_',' ')}">REQUESTED</span></td>
+          <td th:if="${user.role.name() == 'COLLECTOR' || user.role.name() == 'ADMIN'}">
+            <div class="action-group" th:if="${user.role.name() == 'COLLECTOR'}">
+              <form th:if="${p.status.name() == 'REQUESTED'}" method="post" th:action="@{'/pickups/' + ${p.id} + '/status'}"><input type="hidden" name="status" value="ACCEPTED"><button class="btn btn-small btn-primary">Accept</button></form>
+              <form th:if="${p.status.name() == 'ACCEPTED'}" method="post" th:action="@{'/pickups/' + ${p.id} + '/status'}"><input type="hidden" name="status" value="PICKED_UP"><button class="btn btn-small btn-primary">Pick up</button></form>
+              <form th:if="${p.status.name() == 'ACCEPTED'}" method="post" th:action="@{'/pickups/' + ${p.id} + '/status'}"><input type="hidden" name="status" value="CANCELLED"><button class="btn btn-small btn-danger">Cancel</button></form>
+              <form th:if="${p.status.name() == 'PICKED_UP'}" method="post" th:action="@{'/pickups/' + ${p.id} + '/status'}"><input type="hidden" name="status" value="COLLECTED"><button class="btn btn-small btn-primary">Complete</button></form>
+            </div>
+            <span th:if="${user.role.name() == 'ADMIN'}" class="muted">Admin overview</span>
+          </td>
+          <td th:if="${user.role.name() == 'RECYCLER'}">
+            <form class="order-form" method="post" action="/orders">
+              <input type="hidden" name="pickupId" th:value="${p.id}">
+              <input type="number" name="quantityKg" min="0.1" step="0.1" th:attr="max=${p.quantityKg}" placeholder="Qty kg" required>
+              <input type="number" name="offeredPrice" min="0.01" step="0.01" placeholder="Total ₹" required>
+              <button class="btn btn-small btn-primary">Place order</button>
+            </form>
+          </td>
+        </tr></tbody></table>
+      </div>
+      <div class="empty-state" th:if="${#lists.isEmpty(pickups)}"><span>♻</span><b>No records available yet</b><p>New activity will appear here when available.</p></div>
+    </section>
+
+    <section class="panel" th:if="${user.role.name() == 'RECYCLER'}">
+      <div class="panel-heading"><div><span class="eyebrow dark">RECYCLER WORKSPACE</span><h3>My purchase orders</h3></div><span class="pill" th:text="${#lists.size(myOrders) + ' ORDERS'}">0 ORDERS</span></div>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(myOrders)}"><table><thead><tr><th>ORDER</th><th>MATERIAL</th><th>QUANTITY</th><th>OFFERED PRICE</th><th>STATUS</th></tr></thead><tbody>
+        <tr th:each="o : ${myOrders}"><td th:text="${'#' + o.id}">#1</td><td th:text="${o.pickup.category.name}">Paper</td><td th:text="${o.quantityKg + ' kg'}">1 kg</td><td th:text="${'₹' + o.offeredPrice}">₹0</td><td><span class="status accepted" th:text="${o.status}">PLACED</span></td></tr>
+      </tbody></table></div>
+      <div class="empty-state" th:if="${#lists.isEmpty(myOrders)}"><span>🧾</span><b>No orders placed yet</b><p>Place an order from available collected materials above.</p></div>
+    </section>
+
+    <section class="panel" th:if="${user.role.name() == 'ADMIN'}">
+      <div class="panel-heading"><div><span class="eyebrow dark">ADMIN TOOLS</span><h3>Add scrap category</h3></div></div>
+      <form method="post" action="/admin/categories" class="form-grid">
+        <div class="field"><label>Category name</label><input name="name" required placeholder="e.g. Cardboard"></div>
+        <div class="field"><label>Description</label><input name="description" placeholder="Short description"></div>
+        <div class="span-2"><button class="btn btn-primary">Add category</button> <a class="btn btn-light" href="/admin/users">Manage users →</a></div>
+      </form>
+    </section>
+
+    <footer class="footer"><span>SCRAPCYCLE © 2026</span><span>♻ Building a greener tomorrow</span></footer>
+  </main>
+</div>
+</body>
+</html>

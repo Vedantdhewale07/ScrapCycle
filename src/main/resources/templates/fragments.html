@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="topbar(user)">
+  <a class="brand" href="/dashboard"><span class="brand-icon">♻</span><span>ScrapCycle</span></a>
+  <div class="top-actions">
+    <span class="user-chip"><b th:text="${user.fullName}">User</b><small th:text="${user.role}">ROLE</small></span>
+    <a class="btn btn-light" href="/logout">Log out</a>
+  </div>
+</header>
+</body>
+</html>
